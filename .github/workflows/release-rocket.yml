@@ -31,7 +31,7 @@ jobs:
         run: |
           Compress-Archive -Path publish/win-x64/* -DestinationPath Shadowrocket-v2rayN-windows-x64.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Shadowrocket-v2rayN-windows-x64
           path: Shadowrocket-v2rayN-windows-x64.zip
@@ -60,7 +60,7 @@ jobs:
           cd publish/${{ matrix.rid }}
           zip -r ../../Shadowrocket-v2rayN-${{ matrix.rid }}.zip .
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Shadowrocket-v2rayN-${{ matrix.rid }}
           path: Shadowrocket-v2rayN-${{ matrix.rid }}.zip
