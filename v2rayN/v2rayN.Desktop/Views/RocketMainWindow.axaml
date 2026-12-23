@@ -1,0 +1,808 @@
+<Window
+    x:Class="v2rayN.Desktop.Views.RocketMainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:v2rayN.Desktop.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dto="clr-namespace:ServiceLib.Models.Dto;assembly=ServiceLib"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="Shadowrocket · v2rayN"
+    Width="440"
+    Height="780"
+    MinWidth="400"
+    MinHeight="640"
+    x:DataType="vms:RocketMainViewModel"
+    Icon="/Assets/NotifyIcon1.ico"
+    ShowInTaskbar="True"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+
+    <Window.Styles>
+        <Style Selector="Border.RocketCard">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14" />
+        </Style>
+
+        <Style Selector="Button.RocketIconBtn">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="17" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style Selector="Button.RocketSegBtn">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Button.RocketTabBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0,6" />
+        </Style>
+
+        <Style Selector="Button.RocketRowBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Button.RocketRowBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Background="{DynamicResource SemiColorBackground0}">
+        <!-- Main App Layout -->
+        <DockPanel>
+            <!-- Top Navigation Header -->
+            <Border
+                Padding="18,14,18,10"
+                Background="{DynamicResource SemiColorBackground1}"
+                BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="0,0,0,1"
+                DockPanel.Dock="Top">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border
+                            Width="32"
+                            Height="32"
+                            Background="#5856D6"
+                            CornerRadius="9">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="17"
+                                Foreground="White"
+                                Text="🚀" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Text="Shadowrocket" />
+                                <Border
+                                    Padding="6,1"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource SemiColorFill0}"
+                                    CornerRadius="6">
+                                    <TextBlock
+                                        FontSize="10"
+                                        Foreground="#8E8E93"
+                                        Text="{Binding PlatformLabel}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="#8E8E93"
+                                Text="{Binding LocalEndpointText, StringFormat='本地代理 {0}'}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button
+                            Classes="RocketIconBtn"
+                            Command="{Binding ImportClipboardCmd}"
+                            ToolTip.Tip="从剪贴板一键导入（支持 ip:port:user:pass / socks5:// / http://）">
+                            <TextBlock FontSize="14" Text="📋" />
+                        </Button>
+                        <Button
+                            Classes="RocketIconBtn"
+                            Background="#5856D6"
+                            Command="{Binding OpenAddSheetCmd}"
+                            ToolTip.Tip="添加代理节点">
+                            <TextBlock
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                Text="+" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Bottom Tab Bar (Shadowrocket 4 Tabs) -->
+            <Border
+                Padding="8,4,8,8"
+                Background="{DynamicResource SemiColorBackground1}"
+                BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="0,1,0,0"
+                DockPanel.Dock="Bottom">
+                <UniformGrid Columns="4">
+                    <Button Classes="RocketTabBtn" Command="{Binding SelectTabCmd}" CommandParameter="0">
+                        <StackPanel HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock HorizontalAlignment="Center" FontSize="16" Text="🚀" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{Binding SelectedTabIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=0:tabFg}"
+                                Text="首页" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="RocketTabBtn" Command="{Binding SelectTabCmd}" CommandParameter="1">
+                        <StackPanel HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock HorizontalAlignment="Center" FontSize="16" Text="🧭" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{Binding SelectedTabIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=1:tabFg}"
+                                Text="配置" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="RocketTabBtn" Command="{Binding SelectTabCmd}" CommandParameter="2">
+                        <StackPanel HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock HorizontalAlignment="Center" FontSize="16" Text="📊" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{Binding SelectedTabIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=2:tabFg}"
+                                Text="数据" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="RocketTabBtn" Command="{Binding SelectTabCmd}" CommandParameter="3">
+                        <StackPanel HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock HorizontalAlignment="Center" FontSize="16" Text="⚙️" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{Binding SelectedTabIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=3:tabFg}"
+                                Text="设置" />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </Border>
+
+            <!-- Main Content Area -->
+            <Grid>
+                <!-- TAB 0: HOME (首页) -->
+                <ScrollViewer
+                    IsVisible="{Binding SelectedTabIndex, Converter={x:Static conv:IntEqualsConverter.Instance}, ConverterParameter=0}"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,14,16,20" Spacing="14">
+
+                        <!-- Connection Hero Card -->
+                        <Border Classes="RocketCard" Padding="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Ellipse
+                                            Width="10"
+                                            Height="10"
+                                            VerticalAlignment="Center"
+                                            Fill="{Binding StatusDotColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                                        <TextBlock
+                                            FontSize="17"
+                                            FontWeight="Bold"
+                                            Text="{Binding ConnectionStatusText}" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="#34C759"
+                                            Text="{Binding ConnectedDurationText}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        FontSize="12"
+                                        Foreground="#8E8E93"
+                                        Text="{Binding ConnectionSubtitle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <ToggleSwitch
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    IsChecked="{Binding IsConnected, Mode=TwoWay}"
+                                    IsEnabled="{Binding !IsConnecting}"
+                                    OffContent=""
+                                    OnContent="" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Shadowrocket Quick Controls Card (Global Routing + Connectivity Test) -->
+                        <Border Classes="RocketCard" Padding="0">
+                            <StackPanel>
+                                <!-- Row 1: Global Routing -->
+                                <Grid Margin="14,12" ColumnDefinitions="Auto,*">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" Text="🌐" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            FontWeight="Medium"
+                                            Text="全局路由" />
+                                    </StackPanel>
+
+                                    <Border
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        Padding="3"
+                                        Background="{DynamicResource SemiColorFill0}"
+                                        CornerRadius="10">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <Button
+                                                Classes="RocketSegBtn"
+                                                Background="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=0:segBg}"
+                                                Foreground="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=0:segFg}"
+                                                Command="{Binding SelectRoutingModeCmd}"
+                                                CommandParameter="0"
+                                                Content="配置" />
+                                            <Button
+                                                Classes="RocketSegBtn"
+                                                Background="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=1:segBg}"
+                                                Foreground="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=1:segFg}"
+                                                Command="{Binding SelectRoutingModeCmd}"
+                                                CommandParameter="1"
+                                                Content="代理" />
+                                            <Button
+                                                Classes="RocketSegBtn"
+                                                Background="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=2:segBg}"
+                                                Foreground="{Binding RoutingModeIndex, Converter={x:Static conv:IntToBrushConverter.Instance}, ConverterParameter=2:segFg}"
+                                                Command="{Binding SelectRoutingModeCmd}"
+                                                CommandParameter="2"
+                                                Content="直连" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Height="1" Margin="14,0" Background="{DynamicResource SemiColorBorder}" />
+
+                                <!-- Row 2: Connectivity Test -->
+                                <Button
+                                    Classes="RocketRowBtn"
+                                    Margin="4"
+                                    Command="{Binding TestAllLatencyCmd}"
+                                    IsEnabled="{Binding !IsTestingLatency}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock FontSize="14" Text="⚡" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                FontWeight="Medium"
+                                                Text="连通性测试" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Margin="10,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="#8E8E93"
+                                            Text="{Binding LatencyStatusText}" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            Foreground="#8E8E93"
+                                            Text="›" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Nodes Section Header + Search -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="4,2,4,0">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="#8E8E93"
+                                Text="{Binding NodeCount, StringFormat='本地节点 ({0})'}" />
+                            <TextBox
+                                Grid.Column="1"
+                                Width="165"
+                                Height="28"
+                                FontSize="12"
+                                Text="{Binding SearchQuery, Mode=TwoWay}"
+                                PlaceholderText="搜索节点或 IP..." />
+                        </Grid>
+
+                        <!-- Empty State Card -->
+                        <Border
+                            Classes="RocketCard"
+                            Padding="24"
+                            IsVisible="{Binding HasNoNodes}">
+                            <StackPanel HorizontalAlignment="Center" Spacing="10">
+                                <TextBlock HorizontalAlignment="Center" FontSize="32" Text="🛰️" />
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Text="还没有代理节点" />
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="#8E8E93"
+                                    Text="支持手动添加 HTTP/SOCKS5 账密代理，或直接粘贴 IPRoyal 格式"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                    <Button
+                                        Padding="14,7"
+                                        Background="#5856D6"
+                                        Command="{Binding OpenAddSheetCmd}"
+                                        Content="添加节点"
+                                        CornerRadius="9"
+                                        Foreground="White" />
+                                    <Button
+                                        Padding="14,7"
+                                        Command="{Binding ImportClipboardCmd}"
+                                        Content="粘贴剪贴板"
+                                        CornerRadius="9" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Nodes Inset List Card -->
+                        <Border
+                            Classes="RocketCard"
+                            Padding="4"
+                            IsVisible="{Binding !HasNoNodes}">
+                            <ItemsControl ItemsSource="{Binding Nodes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="dto:RocketNodeItem">
+                                        <Border
+                                            Margin="2"
+                                            Padding="10,9"
+                                            Background="Transparent"
+                                            CornerRadius="10">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                                <!-- Select Indicator -->
+                                                <Button
+                                                    Grid.Column="0"
+                                                    Grid.ColumnSpan="2"
+                                                    Padding="0"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{Binding $parent[Window].((vms:RocketMainViewModel)DataContext).SelectNodeCmd}"
+                                                    CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="22,*">
+                                                        <Border
+                                                            Width="14"
+                                                            Height="14"
+                                                            VerticalAlignment="Center"
+                                                            BorderBrush="{Binding IsSelected, Converter={x:Static conv:BoolToAccentBrushConverter.Instance}}"
+                                                            BorderThickness="2"
+                                                            CornerRadius="7">
+                                                            <Ellipse
+                                                                Width="8"
+                                                                Height="8"
+                                                                Fill="{Binding IsSelected, Converter={x:Static conv:BoolToAccentBrushConverter.Instance}, ConverterParameter=dot}" />
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1" Margin="4,0,8,0" Spacing="2">
+                                                            <TextBlock
+                                                                FontSize="14"
+                                                                FontWeight="SemiBold"
+                                                                Text="{Binding DisplayTitle}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <Border
+                                                                    Padding="5,1"
+                                                                    Background="#1A5856D6"
+                                                                    CornerRadius="4">
+                                                                    <TextBlock
+                                                                        FontSize="10"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="#5856D6"
+                                                                        Text="{Binding ProtocolBadge}" />
+                                                                </Border>
+                                                                <Border
+                                                                    Padding="5,1"
+                                                                    Background="#1A34C759"
+                                                                    CornerRadius="4"
+                                                                    IsVisible="{Binding HasAuth}">
+                                                                    <TextBlock
+                                                                        FontSize="10"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="#34C759"
+                                                                        Text="账密" />
+                                                                </Border>
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="11"
+                                                                    Foreground="#8E8E93"
+                                                                    Text="{Binding EndpointDisplay}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Button>
+
+                                                <!-- Delay Badge -->
+                                                <TextBlock
+                                                    Grid.Column="2"
+                                                    Margin="6,0"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="12"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{Binding DelayColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                                                    Text="{Binding DelayText}" />
+
+                                                <!-- Edit Button -->
+                                                <Button
+                                                    Grid.Column="3"
+                                                    Width="26"
+                                                    Height="26"
+                                                    Padding="0"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{Binding $parent[Window].((vms:RocketMainViewModel)DataContext).EditNodeCmd}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="编辑节点">
+                                                    <TextBlock FontSize="12" Foreground="#8E8E93" Text="ⓘ" />
+                                                </Button>
+
+                                                <!-- Delete Button -->
+                                                <Button
+                                                    Grid.Column="4"
+                                                    Width="26"
+                                                    Height="26"
+                                                    Padding="0"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{Binding $parent[Window].((vms:RocketMainViewModel)DataContext).DeleteNodeCmd}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="删除节点">
+                                                    <TextBlock FontSize="12" Foreground="#FF3B30" Text="✕" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 1: CONFIG / ROUTING (配置) -->
+                <ScrollViewer
+                    IsVisible="{Binding SelectedTabIndex, Converter={x:Static conv:IntEqualsConverter.Instance}, ConverterParameter=1}"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,14,16,20" Spacing="14">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93" Text="当前路由策略" Margin="4,0" />
+                        <Border Classes="RocketCard">
+                            <StackPanel Spacing="10">
+                                <TextBlock FontSize="15" FontWeight="SemiBold" Text="分流模式说明" />
+                                <TextBlock FontSize="13" Foreground="#5856D6" Text="{Binding RoutingModeDescription}" TextWrapping="Wrap" />
+                                <Border Height="1" Background="{DynamicResource SemiColorBorder}" />
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontSize="12" Foreground="#8E8E93" Text="• 配置：自动应用 v2rayN 绕过大陆规则，国内直连、海外代理。" TextWrapping="Wrap" />
+                                    <TextBlock FontSize="12" Foreground="#8E8E93" Text="• 代理：全局所有流量强制转发到当前选中的代理节点。" TextWrapping="Wrap" />
+                                    <TextBlock FontSize="12" Foreground="#8E8E93" Text="• 直连：关闭系统代理，所有请求直连本机网络。" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93" Text="高级规则与订阅" Margin="4,0" />
+                        <Border Classes="RocketCard" Padding="4">
+                            <StackPanel>
+                                <Button Classes="RocketRowBtn" Command="{Binding OpenRoutingSettingCmd}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock VerticalAlignment="Center" FontSize="14" Text="路由规则集管理 (v2rayN)" />
+                                        <TextBlock Grid.Column="1" FontSize="14" Foreground="#8E8E93" Text="›" />
+                                    </Grid>
+                                </Button>
+                                <Border Height="1" Margin="12,0" Background="{DynamicResource SemiColorBorder}" />
+                                <Button Classes="RocketRowBtn" Command="{Binding OpenDnsSettingCmd}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock VerticalAlignment="Center" FontSize="14" Text="DNS 设置" />
+                                        <TextBlock Grid.Column="1" FontSize="14" Foreground="#8E8E93" Text="›" />
+                                    </Grid>
+                                </Button>
+                                <Border Height="1" Margin="12,0" Background="{DynamicResource SemiColorBorder}" />
+                                <Button Classes="RocketRowBtn" Command="{Binding OpenSubSettingCmd}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock VerticalAlignment="Center" FontSize="14" Text="订阅分组管理" />
+                                        <TextBlock Grid.Column="1" FontSize="14" Foreground="#8E8E93" Text="›" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 2: DATA / TRAFFIC & LOGS (数据) -->
+                <DockPanel
+                    Margin="16,14,16,16"
+                    IsVisible="{Binding SelectedTabIndex, Converter={x:Static conv:IntEqualsConverter.Instance}, ConverterParameter=2}">
+                    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+                        <UniformGrid Columns="2">
+                            <Border Classes="RocketCard" Margin="0,0,6,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="11" Foreground="#8E8E93" Text="代理上传" />
+                                    <TextBlock FontSize="16" FontWeight="Bold" Foreground="#5856D6" Text="{Binding ProxyUpSpeed}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="RocketCard" Margin="6,0,0,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="11" Foreground="#8E8E93" Text="代理下载" />
+                                    <TextBlock FontSize="16" FontWeight="Bold" Foreground="#34C759" Text="{Binding ProxyDownSpeed}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93" Text="运行日志" />
+                            <Button
+                                Grid.Column="1"
+                                Padding="10,4"
+                                Command="{Binding ClearLogsCmd}"
+                                Content="清空日志"
+                                CornerRadius="8"
+                                FontSize="11" />
+                        </Grid>
+                    </StackPanel>
+
+                    <Border Classes="RocketCard" Padding="10">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Logs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            Margin="0,2"
+                                            FontFamily="Menlo, Consolas, monospace"
+                                            FontSize="11"
+                                            Foreground="#8E8E93"
+                                            Text="{Binding}"
+                                            TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
+
+                <!-- TAB 3: SETTINGS (设置) -->
+                <ScrollViewer
+                    IsVisible="{Binding SelectedTabIndex, Converter={x:Static conv:IntEqualsConverter.Instance}, ConverterParameter=3}"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,14,16,20" Spacing="14">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93" Text="代理与网络" Margin="4,0" />
+                        <Border Classes="RocketCard">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,110">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" FontWeight="Medium" Text="本地混合端口" />
+                                        <TextBlock FontSize="11" Foreground="#8E8E93" Text="同时支持 SOCKS5 / HTTP 监听" />
+                                    </StackPanel>
+                                    <TextBox Grid.Column="1" Text="{Binding LocalPortInput, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource SemiColorBorder}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" FontWeight="Medium" Text="允许局域网设备连接" />
+                                        <TextBlock FontSize="11" Foreground="#8E8E93" Text="同一 Wi-Fi 下手机/电脑可共享代理" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AllowLan, Mode=TwoWay}" OffContent="" OnContent="" />
+                                </Grid>
+
+                                <Button
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="0,8"
+                                    Background="#5856D6"
+                                    Command="{Binding SaveSettingsCmd}"
+                                    Content="保存网络设置"
+                                    CornerRadius="10"
+                                    Foreground="White" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93" Text="外观与内核" Margin="4,0" />
+                        <Border Classes="RocketCard">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="Medium" Text="深色模式" />
+                                    <ToggleSwitch
+                                        x:Name="togDarkTheme"
+                                        Grid.Column="1"
+                                        IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
+                                        OffContent=""
+                                        OnContent="" />
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource SemiColorBorder}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock FontSize="14" FontWeight="Medium" Text="代理内核状态" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            Foreground="{Binding CoreStatusColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                                            Text="{Binding CoreStatusText}" />
+                                    </StackPanel>
+                                    <Button
+                                        Grid.Column="1"
+                                        Padding="10,6"
+                                        Command="{Binding OpenDataFolderCmd}"
+                                        Content="打开程序目录"
+                                        CornerRadius="8"
+                                        FontSize="12" />
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource SemiColorBorder}" />
+
+                                <Button Classes="RocketRowBtn" Padding="4,8" Command="{Binding OpenOptionSettingCmd}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock VerticalAlignment="Center" FontSize="14" Text="v2rayN 高级参数设置" />
+                                        <TextBlock Grid.Column="1" FontSize="14" Foreground="#8E8E93" Text="›" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+
+        <!-- QUICK ADD / EDIT NODE OVERLAY SHEET -->
+        <Grid
+            Background="#80000000"
+            IsVisible="{Binding IsAddSheetOpen}">
+            <Border
+                Margin="18,24"
+                VerticalAlignment="Center"
+                Background="{DynamicResource SemiColorBackground1}"
+                BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="18">
+                <ScrollViewer MaxHeight="660" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock FontSize="17" FontWeight="Bold" Text="{Binding AddSheetTitle}" />
+                            <Button
+                                Grid.Column="1"
+                                Width="28"
+                                Height="28"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{Binding CloseAddSheetCmd}"
+                                Content="✕" />
+                        </Grid>
+
+                        <!-- Smart Paste Section (IPRoyal / URI) -->
+                        <Border
+                            Padding="12"
+                            Background="{DynamicResource SemiColorFill0}"
+                            CornerRadius="12">
+                            <StackPanel Spacing="8">
+                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="⚡ 一键粘贴导入（适配 IPRoyal 等）" />
+                                <TextBox
+                                    Height="62"
+                                    AcceptsReturn="True"
+                                    FontSize="12"
+                                    Text="{Binding QuickPasteText, Mode=TwoWay}"
+                                    TextWrapping="Wrap"
+                                    PlaceholderText="支持 ip:port:user:pass、socks5://user:pass@ip:port、http://...（可多行批量导入）" />
+                                <Button
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="0,7"
+                                    Background="#5856D6"
+                                    Command="{Binding SmartImportPasteCmd}"
+                                    Content="一键识别并导入"
+                                    CornerRadius="9"
+                                    Foreground="White" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            FontSize="11"
+                            Foreground="#8E8E93"
+                            Text="— 或手动填写服务器信息 —" />
+
+                        <!-- Manual Form -->
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="类型" />
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{Binding AddProtocolIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="SOCKS5 代理" />
+                                    <ComboBoxItem Content="HTTP 代理" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="备注" />
+                                <TextBox Grid.Column="1" Text="{Binding AddRemarks, Mode=TwoWay}" PlaceholderText="如：美国住宅 IP / IPRoyal" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="服务器" />
+                                <TextBox Grid.Column="1" Text="{Binding AddAddress, Mode=TwoWay}" PlaceholderText="IP 或域名（如 geo.iproyal.com）" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="端口" />
+                                <TextBox Grid.Column="1" Text="{Binding AddPort, Mode=TwoWay}" PlaceholderText="12321" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="用户名" />
+                                <TextBox Grid.Column="1" Text="{Binding AddUsername, Mode=TwoWay}" PlaceholderText="可选（账密认证填此项）" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="密码" />
+                                <TextBox Grid.Column="1" PasswordChar="•" Text="{Binding AddPassword, Mode=TwoWay}" PlaceholderText="可选" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*" Margin="0,6,0,0">
+                            <Button
+                                Grid.Column="0"
+                                Margin="0,0,6,0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="0,9"
+                                Command="{Binding CloseAddSheetCmd}"
+                                Content="取消"
+                                CornerRadius="10" />
+                            <Button
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="0,9"
+                                Background="#34C759"
+                                Command="{Binding SaveQuickNodeCmd}"
+                                Content="保存节点"
+                                CornerRadius="10"
+                                Foreground="White" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
